@@ -1,0 +1,6 @@
+*.jpeg
+*.jpg
+*.png
+(실습파일)_페이지_이미지/
+.playwright-mcp/
+node_modules/

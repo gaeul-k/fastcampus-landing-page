@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>신청자 관리 대시보드 | Fast Campus Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ── BASE ────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: #F4F5F7;
+  color: #1a1a1a;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+:root {
+  --orange:  #FF5C35;
+  --orange2: #FF7A4D;
+  --dark:    #0D0D0D;
+  --dark2:   #191919;
+  --white:   #fff;
+  --gray-bg: #F4F5F7;
+  --gray-bd: #E5E7EB;
+  --gray-tx: #6B7280;
+  --radius:  10px;
+}
+
+/* ── NAV ─────────────────────────────────────── */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--dark);
+  height: 58px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.nav-left { display: flex; align-items: center; gap: 14px; }
+.nav-logo { display: flex; align-items: center; gap: 6px; text-decoration: none; }
+.nav-logo .fc  { color: #fff; font-weight: 700; font-size: 16px; }
+.nav-logo .biz { color: #4DA6FF; font-weight: 700; font-size: 16px; }
+.nav-divider { width: 1px; height: 18px; background: rgba(255,255,255,.18); }
+.nav-badge {
+  background: rgba(255,92,53,.2); color: var(--orange);
+  font-size: 11.5px; font-weight: 700; letter-spacing: .5px;
+  padding: 3px 10px; border-radius: 100px; border: 1px solid rgba(255,92,53,.3);
+}
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-back {
+  color: rgba(255,255,255,.55); text-decoration: none; font-size: 13px;
+  display: flex; align-items: center; gap: 6px;
+  transition: color .2s;
+}
+.nav-back:hover { color: #fff; }
+
+/* ── PAGE HEADER ─────────────────────────────── */
+.page-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-bd);
+  padding: 28px 32px 24px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+}
+.page-title { font-size: 22px; font-weight: 900; color: #111; letter-spacing: -.5px; }
+.page-subtitle { font-size: 13.5px; color: var(--gray-tx); margin-top: 4px; }
+
+.last-updated {
+  font-size: 12.5px; color: var(--gray-tx);
+  text-align: right; white-space: nowrap;
+}
+.last-updated strong { color: #444; }
+
+/* ── MAIN LAYOUT ──────────────────────────────── */
+.main { max-width: 1200px; margin: 0 auto; padding: 28px 32px 60px; }
+
+/* ── STAT CARDS ───────────────────────────────── */
+.stat-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--gray-bd);
+  padding: 22px 24px 20px;
+  transition: box-shadow .2s;
+}
+.stat-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+.stat-label {
+  font-size: 12px; font-weight: 700; color: var(--gray-tx);
+  text-transform: uppercase; letter-spacing: .8px; margin-bottom: 12px;
+}
+.stat-val {
+  font-size: 36px; font-weight: 900; letter-spacing: -2px; line-height: 1;
+  color: #111;
+}
+.stat-val .unit { font-size: 16px; font-weight: 700; letter-spacing: 0; color: var(--gray-tx); margin-left: 2px; }
+.stat-card.accent .stat-val { color: var(--orange); }
+.stat-sub { font-size: 12px; color: var(--gray-tx); margin-top: 8px; }
+.stat-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: #22C55E; margin-right: 5px; animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+
+/* ── TOOLBAR ──────────────────────────────────── */
+.toolbar {
+  background: var(--white); border: 1px solid var(--gray-bd);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.search-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-wrap svg {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: #9CA3AF; pointer-events: none;
+}
+.search-input {
+  width: 100%; padding: 9px 14px 9px 36px;
+  border: 1.5px solid var(--gray-bd); border-radius: 8px;
+  font-size: 14px; font-family: inherit; color: #111;
+  background: #FAFAFA; outline: none; transition: border-color .15s;
+}
+.search-input:focus { border-color: var(--orange); background: #fff; }
+.search-input::placeholder { color: #B0B7C3; }
+
+.toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: 8px; font-size: 13.5px;
+  font-weight: 700; font-family: inherit; cursor: pointer;
+  border: none; transition: all .2s; white-space: nowrap;
+}
+.btn-refresh {
+  background: var(--orange); color: #fff;
+}
+.btn-refresh:hover { background: var(--orange2); box-shadow: 0 4px 12px rgba(255,92,53,.35); }
+.btn-refresh:disabled { opacity: .65; cursor: not-allowed; }
+.btn-export {
+  background: #fff; color: #374151;
+  border: 1.5px solid var(--gray-bd);
+}
+.btn-export:hover { border-color: #9CA3AF; }
+
+/* spinning refresh icon */
+.spin { animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* count badge */
+.count-badge {
+  background: #F3F4F6; color: #6B7280; border-radius: 100px;
+  padding: 2px 10px; font-size: 12.5px; font-weight: 700;
+}
+
+/* ── TABLE CARD ───────────────────────────────── */
+.table-card {
+  background: var(--white); border: 1px solid var(--gray-bd);
+  border-radius: var(--radius); overflow: hidden;
+}
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%; border-collapse: collapse; font-size: 13.5px;
+  min-width: 700px;
+}
+thead tr {
+  background: #F9FAFB; border-bottom: 1px solid var(--gray-bd);
+}
+thead th {
+  padding: 12px 16px; text-align: left;
+  font-size: 11.5px; font-weight: 700; color: var(--gray-tx);
+  text-transform: uppercase; letter-spacing: .7px; white-space: nowrap;
+}
+thead th.sortable { cursor: pointer; user-select: none; }
+thead th.sortable:hover { color: #111; }
+
+tbody tr { border-bottom: 1px solid #F3F4F6; transition: background .12s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #FFF9F7; }
+
+td { padding: 13px 16px; color: #374151; vertical-align: middle; }
+td.num { color: #9CA3AF; font-size: 12px; font-weight: 700; }
+td.name { font-weight: 700; color: #111; }
+td.date { color: #6B7280; white-space: nowrap; font-size: 12.5px; }
+td.course {
+  font-size: 12px; font-weight: 700; color: var(--orange);
+  background: rgba(255,92,53,.07); border-radius: 4px;
+  padding: 4px 10px; white-space: nowrap; display: inline-block;
+}
+
+/* ── EMPTY / LOADING / ERROR ─────────────────── */
+.state-box {
+  display: none; flex-direction: column; align-items: center;
+  justify-content: center; padding: 80px 20px; text-align: center;
+  gap: 12px;
+}
+.state-box.show { display: flex; }
+
+.state-icon { font-size: 48px; margin-bottom: 4px; }
+.state-title { font-size: 17px; font-weight: 700; color: #374151; }
+.state-desc { font-size: 14px; color: #9CA3AF; line-height: 1.7; max-width: 360px; }
+
+.loader {
+  width: 36px; height: 36px;
+  border: 3px solid #F0F0F0;
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+/* ── FOOTER ───────────────────────────────────── */
+.dash-footer {
+  text-align: center; padding: 20px; color: #9CA3AF; font-size: 12px;
+}
+.dash-footer a { color: var(--orange); text-decoration: none; }
+
+/* ── RESPONSIVE ───────────────────────────────── */
+@media (max-width: 860px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .main { padding: 20px 16px 40px; }
+  .page-header { padding: 20px 16px; flex-direction: column; align-items: flex-start; }
+  .nav { padding: 0 16px; }
+}
+@media (max-width: 480px) {
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ────────────────────────────────────── -->
+<nav class="nav">
+  <div class="nav-left">
+    <a class="nav-logo" href="index.html">
+      <span class="fc">Fast campus</span>
+      <span class="biz">academy</span>
+    </a>
+    <div class="nav-divider"></div>
+    <span class="nav-badge">관리자</span>
+  </div>
+  <div class="nav-right">
+    <a class="nav-back" href="index.html">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      랜딩페이지로
+    </a>
+  </div>
+</nav>
+
+<!-- ── PAGE HEADER ────────────────────────────── -->
+<div class="page-header">
+  <div>
+    <h1 class="page-title">신청자 관리 대시보드</h1>
+    <p class="page-subtitle">데이터 마케터 완성반 — SQL &amp; 파이썬 수강 신청 현황</p>
+  </div>
+  <div class="last-updated">
+    마지막 업데이트<br>
+    <strong id="lastUpdated">—</strong>
+  </div>
+</div>
+
+<!-- ── MAIN ───────────────────────────────────── -->
+<main class="main">
+
+  <!-- 통계 카드 -->
+  <div class="stat-grid">
+    <div class="stat-card accent">
+      <div class="stat-label">총 신청자</div>
+      <div class="stat-val" id="statTotal">—<span class="unit">명</span></div>
+      <div class="stat-sub">전체 누적 신청</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">오늘 신청</div>
+      <div class="stat-val" id="statToday">—<span class="unit">명</span></div>
+      <div class="stat-sub" id="statTodayDate">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">최근 7일</div>
+      <div class="stat-val" id="statWeek">—<span class="unit">명</span></div>
+      <div class="stat-sub">이번 주 신청 합계</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">최근 신청</div>
+      <div class="stat-val" id="statLatest" style="font-size:20px;letter-spacing:-.5px;padding-top:6px;">—</div>
+      <div class="stat-sub">
+        <span class="stat-dot"></span>실시간 갱신
+      </div>
+    </div>
+  </div>
+
+  <!-- 툴바 -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input class="search-input" id="searchInput" type="search"
+        placeholder="이름, 이메일, 연락처 검색…" oninput="onSearch()">
+    </div>
+    <div class="toolbar-right">
+      <span class="count-badge" id="countBadge">0명</span>
+      <button class="btn btn-export" onclick="exportCSV()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        CSV 내보내기
+      </button>
+      <button class="btn btn-refresh" id="refreshBtn" onclick="loadData()">
+        <svg id="refreshIcon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+          <path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+          <path d="M8 16H3v5"/>
+        </svg>
+        새로고침
+      </button>
+    </div>
+  </div>
+
+  <!-- 테이블 -->
+  <div class="table-card">
+    <div class="table-wrap">
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th style="width:52px">#</th>
+            <th class="sortable" onclick="sortBy('신청일시')">신청일시 ↕</th>
+            <th>이름</th>
+            <th>이메일</th>
+            <th>연락처</th>
+            <th>강의명</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+
+      <!-- 로딩 -->
+      <div class="state-box show" id="stateLoading">
+        <div class="loader"></div>
+        <p class="state-desc">데이터를 불러오는 중입니다…</p>
+      </div>
+
+      <!-- 빈 상태 -->
+      <div class="state-box" id="stateEmpty">
+        <div class="state-icon">📋</div>
+        <p class="state-title">아직 신청자가 없습니다</p>
+        <p class="state-desc">랜딩페이지에서 첫 수강 신청이 들어오면 여기에 표시됩니다.</p>
+      </div>
+
+      <!-- 검색 결과 없음 -->
+      <div class="state-box" id="stateNoResult">
+        <div class="state-icon">🔍</div>
+        <p class="state-title">검색 결과가 없습니다</p>
+        <p class="state-desc">다른 키워드로 검색해보세요.</p>
+      </div>
+
+      <!-- 에러 -->
+      <div class="state-box" id="stateError">
+        <div class="state-icon">⚠️</div>
+        <p class="state-title">데이터를 불러오지 못했습니다</p>
+        <p class="state-desc" id="stateErrorMsg">
+          GAS_URL이 올바르게 설정되어 있는지 확인하세요.<br>
+          Apps Script에 <code>doGet</code> 함수가 있어야 합니다.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="dash-footer">
+  <a href="index.html">← 랜딩페이지로 돌아가기</a>
+  &nbsp;·&nbsp; Fast Campus Academy 관리자 전용
+</div>
+
+
+<script>
+/*
+  ══════════════════════════════════════════════════
+  ① GAS_URL을 index.html과 동일한 값으로 교체하세요.
+
+  ② Apps Script에 아래 doGet 함수를 추가한 뒤 재배포:
+
+    function doGet(e) {
+      const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+      const values = sheet.getDataRange().getValues();
+      if (values.length <= 1) {
+        const cb = (e.parameter || {}).callback || 'cb';
+        return ContentService.createTextOutput(cb + '([])')
+          .setMimeType(ContentService.MimeType.JAVASCRIPT);
+      }
+      const headers = values[0];
+      const rows = values.slice(1).map(row => {
+        const obj = {};
+        headers.forEach((h, i) => { obj[String(h)] = row[i]; });
+        return obj;
+      });
+      const cb = (e.parameter || {}).callback || 'cb';
+      return ContentService
+        .createTextOutput(cb + '(' + JSON.stringify(rows) + ')')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+
+  재배포 방법: 배포 → 배포 관리 → ✏️ 편집 → 버전: 새 버전 → 배포
+  ══════════════════════════════════════════════════
+*/
+const GAS_URL = 'YOUR_APPS_SCRIPT_URL'; // ← index.html과 동일한 URL
+
+/* ── 상태 ───────────────────────────────────────── */
+let allData = [];
+let filteredData = [];
+let sortKey = '신청일시';
+let sortAsc = false;
+let loadTimer = null;
+
+/* ── 데이터 로드 (JSONP) ────────────────────────── */
+function loadData() {
+  showState('loading');
+  setRefreshing(true);
+
+  // 이전 타임아웃 정리
+  clearTimeout(loadTimer);
+
+  // 10초 타임아웃
+  loadTimer = setTimeout(() => {
+    setRefreshing(false);
+    showState('error', 'GAS_URL 연결 시간이 초과되었습니다. URL과 배포 설정을 확인해주세요.');
+  }, 10000);
+
+  // JSONP 콜백 등록
+  window.__dashCb = function(data) {
+    clearTimeout(loadTimer);
+    setRefreshing(false);
+
+    if (!Array.isArray(data)) {
+      showState('error', '데이터 형식이 올바르지 않습니다. GAS doGet 함수를 확인하세요.');
+      return;
+    }
+
+    allData = data.reverse(); // 최신순
+    applySearch();
+    renderStats();
+    updateLastUpdated();
+  };
+
+  // GAS_URL 미설정 감지
+  if (!GAS_URL || GAS_URL === 'YOUR_APPS_SCRIPT_URL') {
+    clearTimeout(loadTimer);
+    setRefreshing(false);
+    // 개발 미리보기용 더미 데이터
+    loadDummy();
+    return;
+  }
+
+  // script 태그로 JSONP 요청
+  const old = document.getElementById('__jsonp');
+  if (old) old.remove();
+  const s = document.createElement('script');
+  s.id = '__jsonp';
+  s.src = `${GAS_URL}?callback=__dashCb&_=${Date.now()}`;
+  s.onerror = () => {
+    clearTimeout(loadTimer);
+    setRefreshing(false);
+    showState('error', 'JSONP 요청에 실패했습니다. GAS 배포 설정(액세스 권한: 모든 사용자)을 확인하세요.');
+  };
+  document.head.appendChild(s);
+}
+
+/* ── 더미 데이터 (GAS_URL 미설정 시 미리보기) ─── */
+function loadDummy() {
+  const now = new Date();
+  const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const ago = h => { const d = new Date(now - h*3600000); return fmt(d); };
+
+  allData = [
+    { '신청일시': ago(1),   '이름': '김지수', '이메일': 'jisu@email.com',   '연락처': '010-1234-5678', '강의명': '데이터 마케터 완성반 — SQL & 파이썬' },
+    { '신청일시': ago(3),   '이름': '박민준', '이메일': 'minjun@email.com', '연락처': '010-2345-6789', '강의명': '데이터 마케터 완성반 — SQL & 파이썬' },
+    { '신청일시': ago(8),   '이름': '이서연', '이메일': 'seoyeon@email.com','연락처': '-',             '강의명': '데이터 마케터 완성반 — SQL & 파이썬' },
+    { '신청일시': ago(26),  '이름': '정다은', '이메일': 'daeun@email.com',  '연락처': '010-3456-7890', '강의명': '데이터 마케터 완성반 — SQL & 파이썬' },
+    { '신청일시': ago(50),  '이름': '최유진', '이메일': 'yujin@email.com',  '연락처': '010-4567-8901', '강의명': '데이터 마케터 완성반 — SQL & 파이썬' },
+    { '신청일시': ago(72),  '이름': '한승우', '이메일': 'seungwoo@email.com','연락처': '010-5678-9012','강의명': '데이터 마케터 완성반 — SQL & 파이썬' },
+    { '신청일시': ago(120), '이름': '오하린', '이메일': 'harin@email.com',  '연락처': '-',             '강의명': '데이터 마케터 완성반 — SQL & 파이썬' },
+  ].reverse();
+
+  applySearch();
+  renderStats();
+  updateLastUpdated();
+}
+
+/* ── 검색 ───────────────────────────────────────── */
+function onSearch() {
+  applySearch();
+}
+
+function applySearch() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  filteredData = q
+    ? allData.filter(r =>
+        (r['이름']   || '').toLowerCase().includes(q) ||
+        (r['이메일'] || '').toLowerCase().includes(q) ||
+        (r['연락처'] || '').toLowerCase().includes(q)
+      )
+    : [...allData];
+
+  renderTable();
+}
+
+/* ── 정렬 ───────────────────────────────────────── */
+function sortBy(key) {
+  if (sortKey === key) sortAsc = !sortAsc;
+  else { sortKey = key; sortAsc = false; }
+  filteredData.sort((a, b) => {
+    const va = a[key] || '', vb = b[key] || '';
+    return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+  });
+  renderTable();
+}
+
+/* ── 렌더링 ─────────────────────────────────────── */
+function renderTable() {
+  const body = document.getElementById('tableBody');
+
+  if (allData.length === 0) { showState('empty'); return; }
+
+  const q = document.getElementById('searchInput').value.trim();
+  if (filteredData.length === 0 && q) { showState('noResult'); return; }
+
+  showState('table');
+
+  body.innerHTML = filteredData.map((r, i) => `
+    <tr>
+      <td class="num">${filteredData.length - i}</td>
+      <td class="date">${r['신청일시'] || '-'}</td>
+      <td class="name">${esc(r['이름'] || '-')}</td>
+      <td>${esc(r['이메일'] || '-')}</td>
+      <td>${esc(r['연락처'] || '-')}</td>
+      <td><span class="course">${esc(r['강의명'] || '-')}</span></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('countBadge').textContent = `${filteredData.length}명`;
+}
+
+function renderStats() {
+  const total = allData.length;
+  const now = new Date();
+
+  // 오늘
+  const todayStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  const todayCount = allData.filter(r => (r['신청일시'] || '').startsWith(todayStr)).length;
+
+  // 7일
+  const weekAgo = new Date(now - 7 * 86400000);
+  const weekCount = allData.filter(r => {
+    const d = new Date(r['신청일시']);
+    return !isNaN(d) && d >= weekAgo;
+  }).length;
+
+  // 최근 신청
+  const latest = allData[0]?.['신청일시'] || null;
+  const latestStr = latest ? timeAgo(new Date(latest)) : '—';
+
+  setText('statTotal', total);
+  setText('statToday', todayCount);
+  setText('statWeek', weekCount);
+  setText('statLatest', latestStr);
+  setText('statTodayDate', `${now.getMonth()+1}월 ${now.getDate()}일 기준`);
+}
+
+/* ── CSV 내보내기 ───────────────────────────────── */
+function exportCSV() {
+  if (!allData.length) { alert('내보낼 데이터가 없습니다.'); return; }
+  const headers = ['신청일시', '이름', '이메일', '연락처', '강의명'];
+  const rows = [headers, ...allData.map(r => headers.map(h => `"${(r[h] || '').replace(/"/g, '""')}"`))]
+    .map(r => r.join(',')).join('\n');
+  const blob = new Blob(['﻿' + rows], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `신청자목록_${todayFileName()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ── UI 헬퍼 ────────────────────────────────────── */
+function showState(state, msg) {
+  const ids = { loading:'stateLoading', empty:'stateEmpty', noResult:'stateNoResult', error:'stateError' };
+  Object.values(ids).forEach(id => document.getElementById(id).classList.remove('show'));
+  document.getElementById('tableBody').innerHTML = '';
+  document.getElementById('countBadge').textContent = '0명';
+
+  if (state === 'table') return;
+  const el = document.getElementById(ids[state]);
+  if (el) el.classList.add('show');
+  if (state === 'error' && msg) document.getElementById('stateErrorMsg').textContent = msg;
+}
+
+function setRefreshing(on) {
+  const btn = document.getElementById('refreshBtn');
+  const icon = document.getElementById('refreshIcon');
+  btn.disabled = on;
+  icon.classList.toggle('spin', on);
+}
+
+function updateLastUpdated() {
+  const now = new Date();
+  document.getElementById('lastUpdated').textContent =
+    `${now.getMonth()+1}/${now.getDate()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
+function setText(id, val) {
+  // unit span 보존
+  const el = document.getElementById(id);
+  const unit = el.querySelector('.unit');
+  el.textContent = val;
+  if (unit) el.appendChild(unit);
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function pad(n) { return String(n).padStart(2,'0'); }
+
+function timeAgo(d) {
+  const diff = (new Date() - d) / 1000;
+  if (diff < 60)   return '방금 전';
+  if (diff < 3600) return `${Math.floor(diff/60)}분 전`;
+  if (diff < 86400) return `${Math.floor(diff/3600)}시간 전`;
+  return `${Math.floor(diff/86400)}일 전`;
+}
+
+function todayFileName() {
+  const d = new Date();
+  return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+}
+
+/* ── 초기 로드 ──────────────────────────────────── */
+loadData();
+</script>
+</body>
+</html>
